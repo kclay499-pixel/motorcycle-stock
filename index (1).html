@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>គ្រប់គ្រងស្តុកម៉ូតូ – បន្ទាយមានជ័យ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{--blue:#1565c0;--blue2:#0d47a1;--blue3:#1e88e5;--bg:#eef2f7;--card:#fff;--txt:#17233b;--mut:#64748b;--bd:#dbe4ef;
+    --ok:#2e7d32;--okbg:#e8f5e9;--warn:#e65100;--warnbg:#fff3e0;--bad:#c62828;--badbg:#ffebee;
+    --purple:#6a1b9a;--purplebg:#f3e5f5;--grey:#546e7a;--greybg:#eceff1;--amber:#f9a825;--amberbg:#fff8e1;
+    --shadow:0 2px 10px rgba(13,71,161,.08),0 1px 3px rgba(13,71,161,.06);--radius:14px}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Noto Sans Khmer","Khmer OS",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt);font-size:15px;line-height:1.55}
+  header{background:linear-gradient(120deg,var(--blue2),var(--blue) 60%,var(--blue3));color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;box-shadow:0 2px 12px rgba(13,71,161,.35);position:sticky;top:0;z-index:20}
+  header h1{font-size:20px;margin:0;font-weight:800;letter-spacing:.2px} header .sub{font-size:12px;opacity:.88}
+  header .ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.55)}
+  header .ghost:hover{background:rgba(255,255,255,.28)}
+  .userchip{font-size:13px;background:rgba(255,255,255,.16);padding:5px 12px;border-radius:20px}
+  /* Layout: sidebar + content */
+  #appWrap{display:flex;align-items:flex-start;min-height:calc(100vh - 62px)}
+  nav#tabs{width:232px;flex:0 0 232px;background:#fff;border-right:1px solid var(--bd);padding:14px 10px;display:flex;flex-direction:column;gap:4px;position:sticky;top:62px;height:calc(100vh - 62px);overflow-y:auto}
+  nav#tabs button{border:0;background:transparent;padding:10px 14px;border-radius:10px;cursor:pointer;font-size:14.5px;font-family:inherit;text-align:left;color:var(--txt);font-weight:500;transition:background .15s,color .15s;white-space:nowrap}
+  nav#tabs button:hover{background:#e8f1fc}
+  nav#tabs button.on{background:linear-gradient(120deg,var(--blue2),var(--blue));color:#fff;font-weight:700;box-shadow:0 3px 8px rgba(21,101,192,.35)}
+  main{flex:1;min-width:0;padding:20px;max-width:1240px;margin:0 auto;width:100%}
+  .card{background:var(--card);border:1px solid var(--bd);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:14px;margin-bottom:16px}
+  .stat{background:var(--card);border:1px solid var(--bd);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center;text-align:left}
+  .stat .ic{font-size:26px;width:52px;height:52px;flex:0 0 52px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:#e3f2fd}
+  .stat b{font-size:27px;display:block;color:var(--blue2);line-height:1.15;font-weight:800} .stat span{font-size:12.5px;color:var(--mut)}
+  .stat.ok .ic{background:var(--okbg)} .stat.ok b{color:var(--ok)}
+  .stat.warn .ic{background:var(--warnbg)} .stat.warn b{color:var(--warn)}
+  .stat.bad .ic{background:var(--badbg)} .stat.bad b{color:var(--bad)}
+  .stat.purple .ic{background:var(--purplebg)} .stat.purple b{color:var(--purple)}
+  .stat.amber .ic{background:var(--amberbg)} .stat.amber b{color:#ef6c00}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:middle}
+  th{background:#eef3fa;color:var(--blue2);font-size:12.5px;font-weight:700;white-space:nowrap}
+  tbody tr:hover,tr:hover td{background:#f6faff}
+  .scroll{overflow-x:auto;border-radius:10px}
+  input,select,textarea{padding:10px 12px;border:1.5px solid var(--bd);border-radius:10px;font-size:14.5px;font-family:inherit;width:100%;background:#fff;transition:border-color .15s,box-shadow .15s}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue3);box-shadow:0 0 0 3px rgba(30,136,229,.18)}
+  label{font-size:13px;color:var(--mut);display:block;margin-bottom:4px;font-weight:600}
+  .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:14px}
+  button.act{background:linear-gradient(120deg,var(--blue2),var(--blue));color:#fff;border:0;padding:11px 20px;border-radius:10px;cursor:pointer;font-size:14.5px;font-family:inherit;font-weight:700;box-shadow:0 3px 8px rgba(21,101,192,.3)}
+  button.act:hover{filter:brightness(1.1)}
+  button.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue);padding:8px 14px;border-radius:10px;cursor:pointer;font-family:inherit;font-weight:600}
+  button.ghost:hover{background:#e8f1fc}
+  button.sm{padding:5px 11px;font-size:13px;border-radius:8px}
+  .badge{display:inline-block;padding:3px 11px;border-radius:20px;font-size:12.5px;font-weight:700;background:#e3f2fd;color:var(--blue2);white-space:nowrap}
+  .badge.ok{background:var(--okbg);color:var(--ok)} .badge.warn{background:var(--warnbg);color:var(--warn)}
+  .badge.bad{background:var(--badbg);color:var(--bad)} .badge.grey{background:var(--greybg);color:var(--grey)}
+  .badge.purple{background:var(--purplebg);color:var(--purple)} .badge.amber{background:var(--amberbg);color:#ef6c00}
+  .msg{padding:12px 16px;border-radius:10px;margin-bottom:14px;font-size:14.5px;display:none;white-space:pre-wrap;font-weight:600}
+  .msg.err{background:var(--badbg);color:var(--bad);display:block;border:1px solid #ffcdd2}
+  .msg.ok{background:var(--okbg);color:var(--ok);display:block;border:1px solid #c8e6c9}
+  .hidden{display:none!important} h2{margin:4px 0 14px;font-size:19px;font-weight:800;color:var(--blue2)} h3{margin:16px 0 9px;font-size:15.5px;font-weight:700}
+  #authWrap{max-width:440px;margin:48px auto;padding:0 14px}
+  #authWrap .card{padding:26px;box-shadow:0 10px 34px rgba(13,71,161,.16)}
+  #authWrap h2{text-align:center;font-size:22px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center} .grow{flex:1}
+  video{width:100%;max-width:420px;border-radius:12px;background:#000}
+  .progress{height:14px;background:#e3ebf5;border-radius:10px;overflow:hidden;margin:8px 0 16px}
+  .progress>div{height:100%;background:linear-gradient(90deg,var(--blue),#43a047);border-radius:10px;transition:width .4s}
+  .checkitem{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;margin-bottom:10px;background:#fbfdff}
+  .checkitem.done{background:var(--okbg);border-color:#c8e6c9}
+  .checkitem .box{font-size:21px;line-height:1.2}
+  .checkitem b{display:block}
+  .checkitem small{color:var(--mut)}
+  .checkitem input[type=checkbox]{width:21px;height:21px;margin-top:3px;accent-color:var(--ok);flex:0 0 auto}
+  .counted{background:var(--okbg)!important}
+  @media(max-width:820px){
+    #appWrap{display:block}
+    nav#tabs{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:auto;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:8px;border-right:0;border-top:1px solid var(--bd);z-index:30;box-shadow:0 -3px 14px rgba(13,71,161,.14)}
+    nav#tabs button{flex:0 0 auto;padding:9px 13px;font-size:13.5px}
+    main{padding:14px 12px 92px}
+    header h1{font-size:17px} .stat b{font-size:23px} table{font-size:13px}
+    .grid{grid-template-columns:repeat(auto-fit,minmax(148px,1fr))}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>🏍️ គ្រប់គ្រងស្តុកម៉ូតូ</h1><div class="sub">Motorcycle Inventory – សាខាខេត្តបន្ទាយមានជ័យ</div></div>
+  <div id="userBox" class="row"></div>
+</header>
+<div id="authWrap"><div class="card">
+  <h2 id="authTitle">ចូលគណនី</h2>
+  <div id="authMsg" class="msg"></div>
+  <div class="form" style="grid-template-columns:1fr">
+    <div id="nameField" class="hidden"><label>ឈ្មោះពេញ</label><input id="authName"></div>
+    <div><label>Email</label><input id="authEmail" type="email" autocomplete="email"></div>
+    <div><label>ពាក្យសម្ងាត់</label><input id="authPass" type="password" autocomplete="current-password"></div>
+  </div>
+  <button class="act" id="authBtn" onclick="doAuth()">ចូលគណនី</button>
+  <button class="ghost" onclick="toggleAuth()" id="authToggle">បង្កើតគណនីថ្មី</button>
+  <p style="font-size:13px;color:var(--mut)">គណនីដំបូងបង្អស់នឹងក្លាយជា Admin ស្វ័យប្រវត្តិ។ បុគ្គលិកថ្មីត្រូវចុះឈ្មោះ រួច Admin បើកសិទ្ធិឲ្យ។</p>
+</div></div>
+<div id="appWrap" class="hidden">
+<nav id="tabs"></nav>
+<main>
+  <div id="appMsg" class="msg"></div>
+  <section id="view-dashboard"></section>
+  <section id="view-checklist" class="hidden"></section>
+  <section id="view-motorcycles" class="hidden"></section>
+  <section id="view-stockin" class="hidden"></section>
+  <section id="view-stockcount" class="hidden"></section>
+  <section id="view-sales" class="hidden"></section>
+  <section id="view-installments" class="hidden"></section>
+  <section id="view-transfers" class="hidden"></section>
+  <section id="view-repairs" class="hidden"></section>
+  <section id="view-repossessions" class="hidden"></section>
+  <section id="view-reports" class="hidden"></section>
+  <section id="view-brands" class="hidden"></section>
+  <section id="view-users" class="hidden"></section>
+  <section id="view-settings" class="hidden"></section>
+</main>
+</div>
+<script>
+// Config: publishable key is safe in frontend; Row Level Security protects data.
+const SUPABASE_URL = 'https://axpcjjxqhzzrchaucrrz.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_YYFVtcY0rlNUoiezMiipZg_JTLl_E4k';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => '$' + Number(n||0).toLocaleString(undefined,{maximumFractionDigits:2});
+const today = () => new Date().toISOString().slice(0,10);
+const STATUS_KM = {in_stock:'ក្នុងស្តុក',sold:'បានលក់',transferred:'បានផ្ទេរ',in_transit:'កំពុងដឹកជញ្ជូន',damaged:'ខូចខាត',waiting_repair:'រង់ចាំជួសជុល',under_repair:'កំពុងជួសជុល',repossessed_pending:'ដកហូតមិនទាន់កាត់ចូលស្តុក'};
+const ROLE_KM = {admin:'Admin',manager:'Manager',stock_staff:'Stock Staff',sales_staff:'Sales Staff'};
+let me=null, profile=null, authMode='login';
+let DB={brands:[],models:[],motorcycles:[],sales:[],installments:[],payments:[],transfers:[],transfer_items:[],repairs:[],repossessions:[],movements:[],profiles:[]};
+function showMsg(el,text,ok){const m=$(el);m.textContent=text;m.className='msg '+(ok?'ok':'err');if(ok)setTimeout(()=>m.className='msg',5000);}
+const can=roles=>profile&&profile.is_active&&roles.includes(profile.role);
+const brandName=id=>(DB.brands.find(b=>b.id===id)||{}).name||'-';
+const modelName=id=>(DB.models.find(m=>m.id===id)||{}).name||'-';
+const motoById=id=>DB.motorcycles.find(m=>m.id===id);
+const motoLabel=m=>m?brandName(m.brand_id)+' '+modelName(m.model_id)+' · '+m.chassis_number:'-';
+async function logMovement(motorcycle_id,type,description){await sb.from('movements').insert({motorcycle_id,type,description,created_by:me?.id});}
+function toggleAuth(){authMode=authMode==='login'?'register':'login';
+  $('authTitle').textContent=authMode==='login'?'ចូលគណនី':'បង្កើតគណនីថ្មី';
+  $('authBtn').textContent=authMode==='login'?'ចូលគណនី':'ចុះឈ្មោះ';
+  $('authToggle').textContent=authMode==='login'?'បង្កើតគណនីថ្មី':'មានគណនីហើយ? ចូល';
+  $('nameField').classList.toggle('hidden',authMode==='login');}
+async function doAuth(){const email=$('authEmail').value.trim(),password=$('authPass').value;
+  if(!email||!password)return showMsg('authMsg','សូមបញ្ចូល Email និងពាក្យសម្ងាត់');
+  try{
+    if(authMode==='register'){
+      const {data,error}=await sb.auth.signUp({email,password}); if(error)throw error;
+      if(data.user&&!data.session)return showMsg('authMsg','ចុះឈ្មោះរួចហើយ។ សូមផ្ទៀងផ្ទាត់ Email (បើប្រព័ន្ធតម្រូវ) រួចចូលគណនី។',true);
+      if(data.user)await ensureProfile(data.user,$('authName').value.trim());
+    }else{
+      const {data,error}=await sb.auth.signInWithPassword({email,password}); if(error)throw error;
+      await ensureProfile(data.user,'');
+    }
+    await initApp();
+  }catch(e){showMsg('authMsg',e.message||String(e));}}
+async function ensureProfile(user,fullName){
+  const {data}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
+  if(!data){const {error}=await sb.from('profiles').insert({id:user.id,email:user.email,full_name:fullName||null});
+    if(error)console.warn('profile insert',error.message);}}
+async function logout(){await sb.auth.signOut();location.reload();}
+async function initApp(){
+  const {data:{user}}=await sb.auth.getUser(); if(!user)return; me=user;
+  await ensureProfile(user,'');
+  const {data}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle(); profile=data;
+  $('authWrap').classList.add('hidden'); $('appWrap').classList.remove('hidden');
+  $('userBox').innerHTML='<span class="userchip">'+esc(profile?.email||user.email)+' · '+esc(ROLE_KM[profile?.role]||'')+'</span> <button class="ghost sm" onclick="logout()">ចាកចេញ</button>';
+  if(!profile||!profile.is_active){$('tabs').innerHTML='';
+    $('view-dashboard').innerHTML='<div class="card"><h2>⏳ រង់ចាំ Admin បើកសិទ្ធិ</h2><p>គណនីរបស់អ្នកបានចុះឈ្មោះរួចហើយ ប៉ុន្តែ Admin មិនទាន់បើកសិទ្ធិឲ្យនៅឡើយ។ សូមទាក់ទង Admin រួចចូលម្តងទៀត។</p></div>';return;}
+  buildTabs(); await loadAll(); renderAll(); showView('dashboard');}
+const TABS=[['dashboard','📊 ទំព័រដើម'],['checklist','✅ Checklist'],['motorcycles','🏍️ ម៉ូតូ'],['stockin','📥 បញ្ចូលស្តុក'],['stockcount','📋 រាប់ស្តុក'],['sales','💰 ការលក់'],['installments','📅 បង់រំលស់'],['transfers','🔁 ផ្ទេរសាខា'],['repairs','🔧 ជួសជុល'],['repossessions','↩️ ដកហូត'],['reports','📄 របាយការណ៍'],['brands','🏷️ ម៉ាក/ម៉ូដែល'],['users','👥 អ្នកប្រើ'],['settings','⚙️ កំណត់']];
+function buildTabs(){$('tabs').innerHTML=TABS.filter(([k])=>(k!=='users'&&k!=='settings')||profile.role==='admin')
+  .map(([k,l])=>'<button data-tab="'+k+'" onclick="showView(\''+k+'\')">'+l+'</button>').join('');}
+function showView(k){TABS.forEach(([t])=>$('view-'+t)?.classList.toggle('hidden',t!==k));
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===k));window.scrollTo({top:0});}
+async function loadAll(){
+  const tables=[['brands','brands'],['models','models'],['motorcycles','motorcycles'],['sales','sales'],
+   ['installments','installments'],['installment_payments','payments'],['transfers','transfers'],
+   ['transfer_items','transfer_items'],['repair_requests','repairs'],['repossessions','repossessions'],['movements','movements']];
+  for(const [tbl,key] of tables){
+    const {data,error}=await sb.from(tbl).select('*').order('created_at',{ascending:false}).limit(2000);
+    if(error){console.warn(tbl,error.message);DB[key]=[];}else DB[key]=data||[];}
+  if(profile.role==='admin'){const {data}=await sb.from('profiles').select('*').order('created_at');DB.profiles=data||[];}}
+async function refresh(){await loadAll();renderAll();}
+function renderAll(){renderDashboard();renderChecklist();renderMotorcycles();renderStockIn();renderStockCount();renderSales();renderInstallments();
+  renderTransfers();renderRepairs();renderRepossessions();renderReports();renderBrands();renderUsers();renderSettings();}
+
+// ===== Dashboard =====
+function instState(i){const remain=Number(i.amount)-Number(i.paid_amount);
+  if(remain<=0)return 'paid'; if(i.due_date<today())return 'overdue';
+  const soon=new Date();soon.setDate(soon.getDate()+7);
+  if(i.due_date<=soon.toISOString().slice(0,10))return 'due_soon'; return 'pending';}
+function renderDashboard(){
+  const c=st=>DB.motorcycles.filter(m=>m.status===st).length;
+  const overdue=DB.installments.filter(i=>instState(i)==='overdue');
+  const dueSoon=DB.installments.filter(i=>instState(i)==='due_soon');
+  const remain=DB.installments.reduce((a,i)=>a+Math.max(0,Number(i.amount)-Number(i.paid_amount)),0);
+  const ym=today().slice(0,7);
+  const soldMonth=DB.sales.filter(x=>(x.sale_date||'').slice(0,7)===ym&&x.status!=='cancelled').length;
+  const low=DB.models.map(m=>({m,n:DB.motorcycles.filter(x=>x.model_id===m.id&&x.status==='in_stock').length}))
+    .filter(x=>Number(x.m.min_stock)>0&&x.n<Number(x.m.min_stock));
+  const stat=(cls,ic,val,label)=>'<div class="stat '+cls+'"><div class="ic">'+ic+'</div><div><b>'+val+'</b><span>'+label+'</span></div></div>';
+  $('view-dashboard').innerHTML=
+   '<div class="grid">'
+   +stat('ok','🏍️',c('in_stock'),'ម៉ូតូក្នុងស្តុក (លក់បាន)')
+   +stat('','💰',soldMonth,'បានលក់ខែនេះ')
+   +stat('amber','🔧',c('waiting_repair')+c('under_repair'),'មិនទាន់ជួសជុល')
+   +stat('purple','↩️',c('repossessed_pending'),'ដកហូតមិនទាន់កាត់ចូលស្តុក')
+   +stat('bad','⚠️',overdue.length,'វគ្គបង់រំលស់ហួសកំណត់')
+   +stat('warn','📅',dueSoon.length,'ដល់កំណត់ក្នុង 7 ថ្ងៃ')
+   +stat('','💵',money(remain),'ប្រាក់បង់រំលស់នៅសល់')
+   +stat('','🗄️',DB.motorcycles.length,'ម៉ូតូសរុប')
+   +'</div>'
+   +(low.length?'<div class="card"><h2>⚠️ ម៉ូដែលជិតអស់ស្តុក</h2><div class="scroll"><table><tr><th>ម៉ាក/ម៉ូដែល</th><th>នៅសល់</th><th>ស្តុកអប្បបរមា</th></tr>'
+     +low.map(x=>'<tr><td>'+esc(brandName(x.m.brand_id))+' '+esc(x.m.name)+'</td><td><span class="badge bad">'+x.n+'</span></td><td>'+esc(x.m.min_stock)+'</td></tr>').join('')
+     +'</table></div></div>':'')
+   +'<div class="card"><h2>🕘 សកម្មភាពចុងក្រោយ</h2><div class="scroll"><table><tr><th>ពេលវេលា</th><th>ម៉ូតូ</th><th>ប្រភេទ</th><th>ពិពណ៌នា</th></tr>'
+   +DB.movements.slice(0,15).map(mv=>'<tr><td>'+esc(new Date(mv.created_at).toLocaleString())+'</td><td>'+esc(motoLabel(motoById(mv.motorcycle_id)))+'</td><td><span class="badge">'+esc(mv.type)+'</span></td><td>'+esc(mv.description||'')+'</td></tr>').join('')
+   +'</table></div></div>';
+}
+
+// ===== Motorcycles + QR + scan =====
+function statusBadge(s){const cls={in_stock:'ok',sold:'grey',transferred:'grey',in_transit:'amber',damaged:'bad',waiting_repair:'amber',under_repair:'warn',repossessed_pending:'purple'}[s]||'';
+  return '<span class="badge '+cls+'">'+esc(STATUS_KM[s]||s)+'</span>';}
+function renderMotorcycles(){
+  $('view-motorcycles').innerHTML='<div class="card"><h2>🏍️ បញ្ជីម៉ូតូ</h2>'
+   +'<div class="form"><div><label>ស្វែងរក លេខតួ / លេខម៉ាស៊ីន / ម៉ាក / ម៉ូដែល</label><input id="mSearch" oninput="filterMotos()"></div>'
+   +'<div><label>ស្ថានភាព</label><select id="mStatus" onchange="filterMotos()"><option value="">ទាំងអស់</option>'
+   +Object.entries(STATUS_KM).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></div>'
+   +'<div><label>ស្កេន QR / វាយលេខតួ</label><div class="row"><input id="scanInput" class="grow" placeholder="លេខតួ ឬលេខម៉ាស៊ីន">'
+   +'<button class="ghost" onclick="lookupMoto()">រក</button><button class="ghost" onclick="startScan()">📷 ស្កេន</button></div></div></div>'
+   +'<div id="scanBox"></div><div id="motoDetail"></div>'
+   +'<div class="scroll"><table><thead><tr><th>ម៉ាក/ម៉ូដែល</th><th>លេខតួ</th><th>លេខម៉ាស៊ីន</th><th>ឆ្នាំ/ពណ៌</th><th>ឃ្លាំង</th><th>តម្លៃលក់</th><th>ស្ថានភាព</th><th></th></tr></thead>'
+   +'<tbody id="motoRows"></tbody></table></div></div>';
+  filterMotos();
+}
+function filterMotos(){
+  const q=($('mSearch')?.value||'').toLowerCase(), st=$('mStatus')?.value||'';
+  const rows=DB.motorcycles.filter(m=>(!st||m.status===st)&&(!q||
+    (m.chassis_number+' '+m.engine_number+' '+brandName(m.brand_id)+' '+modelName(m.model_id)).toLowerCase().includes(q)));
+  $('motoRows').innerHTML=rows.map(m=>'<tr><td>'+esc(brandName(m.brand_id))+' '+esc(modelName(m.model_id))+'</td><td>'+esc(m.chassis_number)+'</td><td>'+esc(m.engine_number)+'</td><td>'+esc(m.year||'-')+' / '+esc(m.color||'-')+'</td><td>'+esc(m.warehouse||'-')+'</td><td>'+money(m.selling_price)+'</td><td>'+statusBadge(m.status)+'</td>'
+   +'<td class="row"><button class="ghost sm" onclick="showMoto(\''+m.id+'\')">មើល</button>'
+   +'<button class="ghost sm" onclick="qrLabel(\''+m.id+'\')">QR</button></td></tr>').join('')
+   ||'<tr><td colspan="8">គ្មានទិន្នន័យ</td></tr>';
+}
+function showMoto(id){const m=motoById(id); if(!m)return;
+  const hist=DB.movements.filter(x=>x.motorcycle_id===id);
+  $('motoDetail').innerHTML='<div class="card"><h3>'+esc(motoLabel(m))+' '+statusBadge(m.status)+'</h3>'
+   +'<p>លេខម៉ាស៊ីន៖ '+esc(m.engine_number)+' · ឆ្នាំ៖ '+esc(m.year||'-')+' · ពណ៌៖ '+esc(m.color||'-')+' · ឃ្លាំង៖ '+esc(m.warehouse||'-')
+   +'<br>តម្លៃទិញ៖ '+money(m.cost_price)+' · តម្លៃលក់៖ '+money(m.selling_price)+' · ថ្ងៃចូល៖ '+esc(m.stock_in_date)
+   +'<br>អ្នកផ្គត់ផ្គង់៖ '+esc(m.supplier||'-')+' · វិក្កយបត្រ៖ '+esc(m.receipt_number||'-')+' · '+esc(m.notes||'')+'</p>'
+   +'<h3>ប្រវត្តិចលនា</h3><div class="scroll"><table><tr><th>ពេលវេលា</th><th>ប្រភេទ</th><th>ពិពណ៌នា</th></tr>'
+   +hist.map(h=>'<tr><td>'+esc(new Date(h.created_at).toLocaleString())+'</td><td>'+esc(h.type)+'</td><td>'+esc(h.description||'')+'</td></tr>').join('')
+   +'</table></div></div>';}
+function qrLabel(id){const m=motoById(id); if(!m)return;
+  const url='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(m.chassis_number);
+  const w=window.open('','_blank');
+  w.document.write('<html><head><title>QR '+esc(m.chassis_number)+'</title></head><body style="font-family:sans-serif;text-align:center">'
+   +'<h3>'+esc(brandName(m.brand_id))+' '+esc(modelName(m.model_id))+'</h3><img src="'+url+'">'
+   +'<p>លេខតួ៖ '+esc(m.chassis_number)+'<br>លេខម៉ាស៊ីន៖ '+esc(m.engine_number)+'</p>'
+   +'<button onclick="window.print()">បោះពុម្ព</button></body></html>'); w.document.close();}
+function lookupMoto(){const q=$('scanInput').value.trim().toLowerCase(); if(!q)return;
+  const m=DB.motorcycles.find(x=>x.chassis_number.toLowerCase()===q||x.engine_number.toLowerCase()===q);
+  if(m)showMoto(m.id); else showMsg('appMsg','រកមិនឃើញម៉ូតូ៖ '+q);}
+async function startScan(){
+  if(!('BarcodeDetector' in window)||!navigator.mediaDevices){
+    return showMsg('appMsg','Browser នេះមិនគាំទ្រការស្កេនកាមេរ៉ាទេ។ សូមវាយលេខតួ/លេខម៉ាស៊ីនដោយដៃ។');}
+  $('scanBox').innerHTML='<video id="scanVideo" autoplay playsinline></video><p><button class="ghost" onclick="stopScan()">បិទកាមេរ៉ា</button></p>';
+  try{
+    window._scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const v=$('scanVideo'); v.srcObject=window._scanStream;
+    const det=new BarcodeDetector({formats:['qr_code','code_128','code_39','ean_13']});
+    window._scanTimer=setInterval(async()=>{try{const codes=await det.detect(v);
+      if(codes.length){$('scanInput').value=codes[0].rawValue;stopScan();lookupMoto();}}catch(e){}},400);
+  }catch(e){showMsg('appMsg','បើកកាមេរ៉ាមិនបាន៖ '+e.message);}
+}
+function stopScan(){clearInterval(window._scanTimer);
+  window._scanStream?.getTracks().forEach(t=>t.stop()); $('scanBox').innerHTML='';}
+
+// ===== Stock-in + CSV import/export =====
+function brandOptions(sel){return DB.brands.map(b=>'<option value="'+b.id+'"'+(b.id===sel?' selected':'')+'>'+esc(b.name)+'</option>').join('');}
+function modelOptions(brandId){return DB.models.filter(m=>!brandId||m.brand_id===brandId)
+  .map(m=>'<option value="'+m.id+'">'+esc(m.name)+'</option>').join('');}
+function renderStockIn(){
+  const ro=!can(['admin','manager','stock_staff']);
+  $('view-stockin').innerHTML='<div class="card"><h2>📥 បញ្ចូលម៉ូតូចូលស្តុក</h2>'
+   +(ro?'<p>តួនាទីរបស់អ្នកមិនអាចបញ្ចូលស្តុកបានទេ។</p>':
+   '<div class="form">'
+   +'<div><label>លេខតួ *</label><input id="siChassis"></div>'
+   +'<div><label>លេខម៉ាស៊ីន *</label><input id="siEngine"></div>'
+   +'<div><label>ម៉ាក</label><select id="siBrand" onchange="$(\'siModel\').innerHTML=modelOptions(this.value)">'+brandOptions()+'</select></div>'
+   +'<div><label>ម៉ូដែល</label><select id="siModel">'+modelOptions(DB.brands[0]?.id)+'</select></div>'
+   +'<div><label>ឆ្នាំ</label><input id="siYear" type="number"></div>'
+   +'<div><label>ពណ៌</label><input id="siColor"></div>'
+   +'<div><label>ឃ្លាំង/ទីតាំង</label><input id="siWarehouse"></div>'
+   +'<div><label>តម្លៃទិញ ($)</label><input id="siCost" type="number" step="0.01"></div>'
+   +'<div><label>តម្លៃលក់ ($)</label><input id="siPrice" type="number" step="0.01"></div>'
+   +'<div><label>ថ្ងៃចូលស្តុក</label><input id="siDate" type="date" value="'+today()+'"></div>'
+   +'<div><label>អ្នកផ្គត់ផ្គង់</label><input id="siSupplier"></div>'
+   +'<div><label>លេខវិក្កយបត្រ</label><input id="siReceipt"></div>'
+   +'<div><label>កំណត់ចំណាំ</label><input id="siNotes"></div></div>'
+   +'<button class="act" onclick="stockIn()">បញ្ចូលស្តុក</button>')
+   +'</div><div class="card"><h2>📄 នាំចូល CSV (រហូតដល់ 500 ជួរ)</h2>'
+   +'<p style="font-size:13px;color:var(--mut)">ទម្រង់ 13 ជួរឈរ៖ លេខតួ, លេខម៉ាស៊ីន, ម៉ាក, ម៉ូដែល, ឆ្នាំ, ពណ៌, ឃ្លាំង, តម្លៃទិញ, តម្លៃលក់, ថ្ងៃចូល, អ្នកផ្គត់ផ្គង់, លេខវិក្កយបត្រ, កំណត់ចំណាំ។ ជួរឧទាហរណ៍ និងលេខស្ទួននឹងត្រូវបដិសេធ។</p>'
+   +'<div class="row"><input type="file" id="csvFile" accept=".csv" class="grow">'
+   +'<button class="act" onclick="importCsv()" '+(ro?'disabled':'')+'>នាំចូល CSV</button>'
+   +'<button class="ghost" onclick="exportMotorcycles()">នាំចេញបញ្ជីម៉ូតូ CSV</button></div>'
+   +'<div id="csvResult" style="margin-top:10px;font-size:14px"></div></div>';
+}
+async function stockIn(){
+  const row={chassis_number:$('siChassis').value.trim(),engine_number:$('siEngine').value.trim(),
+    brand_id:$('siBrand').value||null,model_id:$('siModel').value||null,
+    year:Number($('siYear').value)||null,color:$('siColor').value.trim(),warehouse:$('siWarehouse').value.trim(),
+    cost_price:Number($('siCost').value)||0,selling_price:Number($('siPrice').value)||0,
+    stock_in_date:$('siDate').value||today(),supplier:$('siSupplier').value.trim(),
+    receipt_number:$('siReceipt').value.trim(),notes:$('siNotes').value.trim(),status:'in_stock',created_by:me.id};
+  if(!row.chassis_number||!row.engine_number)return showMsg('appMsg','សូមបញ្ចូលលេខតួ និងលេខម៉ាស៊ីន');
+  const {data,error}=await sb.from('motorcycles').insert(row).select().single();
+  if(error)return showMsg('appMsg','បញ្ចូលមិនបាន៖ '+error.message);
+  await logMovement(data.id,'stock_in','បញ្ចូលស្តុក '+row.chassis_number);
+  showMsg('appMsg','បញ្ចូលស្តុករួចរាល់៖ '+row.chassis_number,true); await refresh(); showView('stockin');
+}
+function parseCsv(text){
+  text=text.replace(/^\uFEFF/,''); const rows=[]; let row=[],cur='',inQ=false;
+  for(let i=0;i<text.length;i++){const ch=text[i];
+    if(inQ){if(ch==='"'){if(text[i+1]==='"'){cur+='"';i++;}else inQ=false;}else cur+=ch;}
+    else if(ch==='"')inQ=true;
+    else if(ch===','){row.push(cur);cur='';}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(cur);cur='';if(row.some(c=>c.trim()!==''))rows.push(row);row=[];}
+    else cur+=ch;}
+  row.push(cur); if(row.some(c=>c.trim()!==''))rows.push(row); return rows;
+}
+async function ensureBrandModel(brandNameIn,modelNameIn){
+  let brand=DB.brands.find(b=>b.name.toLowerCase()===brandNameIn.toLowerCase());
+  if(!brand&&brandNameIn){const {data,error}=await sb.from('brands').insert({name:brandNameIn}).select().single();
+    if(error)throw error; brand=data; DB.brands.push(data);}
+  let model=null;
+  if(brand&&modelNameIn){model=DB.models.find(m=>m.brand_id===brand.id&&m.name.toLowerCase()===modelNameIn.toLowerCase());
+    if(!model){const {data,error}=await sb.from('models').insert({brand_id:brand.id,name:modelNameIn}).select().single();
+      if(error)throw error; model=data; DB.models.push(data);}}
+  return {brand_id:brand?.id||null,model_id:model?.id||null};
+}
+async function importCsv(){
+  const f=$('csvFile').files[0]; if(!f)return showMsg('appMsg','សូមជ្រើសឯកសារ CSV');
+  const rows=parseCsv(await f.text());
+  if(rows.length<2)return showMsg('appMsg','ឯកសារគ្មានជួរទិន្នន័យ');
+  const dataRows=rows.slice(1).slice(0,500);
+  const seenCh=new Set(DB.motorcycles.map(m=>m.chassis_number.toLowerCase()));
+  const seenEn=new Set(DB.motorcycles.map(m=>m.engine_number.toLowerCase()));
+  let ok=0; const fails=[];
+  for(let i=0;i<dataRows.length;i++){
+    const r=dataRows[i].map(c=>c.trim());
+    const [chassis,engine,brand,model,year,color,warehouse,cost,price,dateIn,supplier,receipt,notes]=r;
+    const line=i+2;
+    try{
+      if(!chassis||!engine)throw new Error('ខ្វះលេខតួ/លេខម៉ាស៊ីន');
+      if(/example|ឧទាហរណ៍/i.test(chassis+engine+brand))throw new Error('ជួរឧទាហរណ៍');
+      if(seenCh.has(chassis.toLowerCase()))throw new Error('លេខតួស្ទួន');
+      if(seenEn.has(engine.toLowerCase()))throw new Error('លេខម៉ាស៊ីនស្ទួន');
+      const bm=await ensureBrandModel(brand,model);
+      const num=s=>Number(String(s||'').replace(/[$,]/g,''))||0;
+      let d=dateIn; const dm=String(dateIn||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if(dm)d=dm[3]+'-'+dm[2].padStart(2,'0')+'-'+dm[1].padStart(2,'0');
+      const {data,error}=await sb.from('motorcycles').insert({chassis_number:chassis,engine_number:engine,
+        ...bm,year:Number(year)||null,color,warehouse,cost_price:num(cost),selling_price:num(price),
+        stock_in_date:d||today(),supplier,receipt_number:receipt,notes,status:'in_stock',created_by:me.id}).select().single();
+      if(error)throw error;
+      seenCh.add(chassis.toLowerCase()); seenEn.add(engine.toLowerCase()); ok++;
+      await logMovement(data.id,'stock_in','នាំចូល CSV '+chassis);
+    }catch(e){fails.push('ជួរ '+line+'៖ '+e.message);}
+  }
+  $('csvResult').innerHTML='<b>នាំចូលបាន '+ok+' គ្រឿង</b>'+(fails.length?'<br>បដិសេធ '+fails.length+' ជួរ៖<br>'+fails.map(esc).join('<br>'):'');
+  await loadAll(); renderAll(); showView('stockin');
+  $('csvResult').innerHTML='<b>នាំចូលបាន '+ok+' គ្រឿង</b>'+(fails.length?'<br>បដិសេធ '+fails.length+' ជួរ៖<br>'+fails.map(esc).join('<br>'):'');
+}
+function downloadCsv(name,rows){
+  const csv='\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download=name; a.click(); URL.revokeObjectURL(a.href);}
+function exportMotorcycles(){
+  downloadCsv('motorcycles.csv',[['លេខតួ','លេខម៉ាស៊ីន','ម៉ាក','ម៉ូដែល','ឆ្នាំ','ពណ៌','ឃ្លាំង','តម្លៃទិញ','តម្លៃលក់','ថ្ងៃចូល','អ្នកផ្គត់ផ្គង់','លេខវិក្កយបត្រ','ស្ថានភាព'],
+   ...DB.motorcycles.map(m=>[m.chassis_number,m.engine_number,brandName(m.brand_id),modelName(m.model_id),m.year,m.color,m.warehouse,m.cost_price,m.selling_price,m.stock_in_date,m.supplier,m.receipt_number,STATUS_KM[m.status]||m.status])]);
+}
+
+// ===== Sales + Installments =====
+function inStockOptions(){return DB.motorcycles.filter(m=>m.status==='in_stock')
+  .map(m=>'<option value="'+m.id+'">'+esc(motoLabel(m))+' · '+money(m.selling_price)+'</option>').join('');}
+function renderSales(){
+  const ro=!can(['admin','manager','sales_staff']);
+  $('view-sales').innerHTML='<div class="card"><h2>💰 កត់ត្រាការលក់</h2>'
+   +(ro?'<p>តួនាទីរបស់អ្នកមិនអាចកត់ត្រាការលក់បានទេ។</p>':
+   '<div class="form"><div><label>ម៉ូតូ (ក្នុងស្តុក)</label><select id="saleMoto">'+inStockOptions()+'</select></div>'
+   +'<div><label>ឈ្មោះអតិថិជន *</label><input id="saleCust"></div>'
+   +'<div><label>លេខទូរស័ព្ទ</label><input id="salePhone"></div>'
+   +'<div><label>អាសយដ្ឋាន</label><input id="saleAddr"></div>'
+   +'<div><label>អត្តសញ្ញាណប័ណ្ណ</label><input id="saleIdCard"></div>'
+   +'<div><label>ថ្ងៃលក់</label><input id="saleDate" type="date" value="'+today()+'"></div>'
+   +'<div><label>តម្លៃលក់ ($)</label><input id="salePrice" type="number" step="0.01"></div>'
+   +'<div><label>បញ្ចុះតម្លៃ ($)</label><input id="saleDiscount" type="number" step="0.01" value="0"></div>'
+   +'<div><label>ប្រភេទទូទាត់</label><select id="saleType"><option value="cash">បង់ផ្តាច់</option><option value="installment">បង់រំលស់</option></select></div>'
+   +'<div><label>ប្រាក់កក់ (រំលស់)</label><input id="saleDown" type="number" step="0.01" value="0"></div>'
+   +'<div><label>ចំនួនខែ (រំលស់)</label><input id="saleMonths" type="number" value="12"></div>'
+   +'<div><label>បុគ្គលិកលក់</label><input id="salePerson"></div></div>'
+   +'<button class="act" onclick="doSale()">កត់ត្រាការលក់</button>')
+   +'</div><div class="card"><h2>បញ្ជីការលក់</h2><div class="scroll"><table>'
+   +'<tr><th>ថ្ងៃ</th><th>ម៉ូតូ</th><th>អតិថិជន</th><th>តម្លៃ</th><th>ប្រភេទ</th><th>ស្ថានភាព</th></tr>'
+   +DB.sales.map(s=>'<tr><td>'+esc(s.sale_date)+'</td><td>'+esc(motoLabel(motoById(s.motorcycle_id)))+'</td><td>'+esc(s.customer_name)+'<br>'+esc(s.customer_phone||'')+'</td><td>'+money(s.price)+'</td><td>'+(s.payment_type==='installment'?'បង់រំលស់ '+s.months+' ខែ':'បង់ផ្តាច់')+'</td><td>'+esc(s.status)+'</td></tr>').join('')
+   +'</table></div></div>';
+}
+async function doSale(){
+  const motoId=$('saleMoto').value, cust=$('saleCust').value.trim();
+  if(!motoId)return showMsg('appMsg','គ្មានម៉ូតូក្នុងស្តុកសម្រាប់លក់ទេ');
+  if(!cust)return showMsg('appMsg','សូមបញ្ចូលឈ្មោះអតិថិជន');
+  const m=motoById(motoId);
+  const price=Number($('salePrice').value)||Number(m.selling_price);
+  const type=$('saleType').value, down=Number($('saleDown').value)||0, months=Number($('saleMonths').value)||0;
+  const monthly=type==='installment'&&months>0?Math.round((price-down)/months*100)/100:0;
+  const {data:sale,error}=await sb.from('sales').insert({motorcycle_id:motoId,customer_name:cust,
+    customer_phone:$('salePhone').value.trim(),customer_address:$('saleAddr').value.trim(),
+    customer_id_card:$('saleIdCard').value.trim(),sale_date:$('saleDate').value||today(),
+    price,discount:Number($('saleDiscount').value)||0,payment_type:type,down_payment:down,
+    months:type==='installment'?months:0,monthly_amount:monthly,
+    salesperson:$('salePerson').value.trim(),created_by:me.id}).select().single();
+  if(error)return showMsg('appMsg','លក់មិនបាន៖ '+error.message);
+  const {error:e2}=await sb.from('motorcycles').update({status:'sold'}).eq('id',motoId).eq('status','in_stock');
+  if(e2)showMsg('appMsg','កត់ត្រាលក់រួច ប៉ុន្តែប្តូរស្ថានភាពម៉ូតូមិនបាន៖ '+e2.message);
+  if(type==='installment'&&months>0){
+    const rows=[]; const base=new Date(sale.sale_date);
+    for(let i=1;i<=months;i++){const d=new Date(base); d.setMonth(d.getMonth()+i);
+      rows.push({sale_id:sale.id,seq:i,due_date:d.toISOString().slice(0,10),
+        amount:i===months?Math.round((price-down-monthly*(months-1))*100)/100:monthly});}
+    const {error:e3}=await sb.from('installments').insert(rows);
+    if(e3)showMsg('appMsg','បង្កើតតារាងបង់រំលស់មិនបាន៖ '+e3.message);
+  }
+  await logMovement(motoId,'sale','លក់ឲ្យ '+cust+' '+money(price)+' ('+(type==='installment'?'បង់រំលស់':'បង់ផ្តាច់')+')');
+  showMsg('appMsg','កត់ត្រាការលក់រួចរាល់',true); await refresh(); showView('sales');
+}
+function renderInstallments(){
+  const saleOf=id=>DB.sales.find(s=>s.id===id);
+  const rows=[...DB.installments].sort((a,b)=>a.due_date.localeCompare(b.due_date));
+  const badge=st=>st==='paid'?'<span class="badge ok">បង់រួច</span>':st==='overdue'?'<span class="badge bad">ហួសកំណត់</span>':st==='due_soon'?'<span class="badge warn">ដល់កំណត់</span>':'<span class="badge">រង់ចាំ</span>';
+  $('view-installments').innerHTML='<div class="card"><h2>📅 តាមដានការបង់រំលស់</h2>'
+   +'<div class="scroll"><table><tr><th>ដល់កំណត់</th><th>អតិថិជន / ម៉ូតូ</th><th>វគ្គ</th><th>ត្រូវបង់</th><th>បានបង់</th><th>នៅសល់</th><th>ស្ថានភាព</th><th>ទទួលប្រាក់</th></tr>'
+   +rows.map(i=>{const s=saleOf(i.sale_id);const remain=Math.max(0,Number(i.amount)-Number(i.paid_amount));
+     return '<tr><td>'+esc(i.due_date)+'</td><td>'+esc(s?.customer_name||'-')+'<br>'+esc(motoLabel(motoById(s?.motorcycle_id)))+'</td><td>'+i.seq+'</td><td>'+money(i.amount)+'</td><td>'+money(i.paid_amount)+'</td><td>'+money(remain)+'</td><td>'+badge(instState(i))+'</td>'
+     +'<td>'+(remain>0&&can(['admin','manager','sales_staff'])
+        ?'<div class="row"><input id="pay-'+i.id+'" type="number" step="0.01" value="'+remain+'" style="width:90px"><button class="ghost sm" onclick="payInstallment(\''+i.id+'\')">ទទួល</button></div>':'')
+     +'</td></tr>';}).join('')
+   +'</table></div></div>';
+}
+async function payInstallment(id){
+  const inst=DB.installments.find(i=>i.id===id); if(!inst)return;
+  const amt=Number($('pay-'+id).value)||0;
+  const remain=Number(inst.amount)-Number(inst.paid_amount);
+  if(amt<=0)return showMsg('appMsg','ចំនួនប្រាក់មិនត្រឹមត្រូវ');
+  if(amt>remain+0.001)return showMsg('appMsg','ប្រាក់លើសពីចំនួននៅសល់ '+money(remain));
+  const {error}=await sb.from('installment_payments').insert({installment_id:id,sale_id:inst.sale_id,amount:amt,created_by:me.id});
+  if(error)return showMsg('appMsg',error.message);
+  const newPaid=Math.round((Number(inst.paid_amount)+amt)*100)/100;
+  const {error:e2}=await sb.from('installments').update({paid_amount:newPaid,paid_date:newPaid>=Number(inst.amount)?today():null}).eq('id',id);
+  if(e2)return showMsg('appMsg',e2.message);
+  const sale=DB.sales.find(s=>s.id===inst.sale_id);
+  if(sale)await logMovement(sale.motorcycle_id,'installment_payment','ទទួលប្រាក់បង់រំលស់វគ្គ '+inst.seq+' '+money(amt));
+  showMsg('appMsg','ទទួលប្រាក់រួចរាល់',true); await refresh(); showView('installments');
+}
+
+// ===== Transfers =====
+function renderTransfers(){
+  const flow={requested:['approved','អនុម័ត'],approved:['in_transit','ចាប់ផ្តើមដឹកជញ្ជូន'],in_transit:['received','បញ្ជាក់ទទួល']};
+  $('view-transfers').innerHTML='<div class="card"><h2>🔁 ស្នើផ្ទេរម៉ូតូទៅសាខាផ្សេង</h2>'
+   +(can(['admin','manager','stock_staff'])
+     ?'<div class="form"><div><label>ម៉ូតូ (ក្នុងស្តុក)</label><select id="trMoto">'+inStockOptions()+'</select></div>'
+      +'<div><label>សាខាទទួល *</label><input id="trTo" placeholder="ឧ. សៀមរាប"></div>'
+      +'<div><label>មូលហេតុ/កំណត់ចំណាំ</label><input id="trNote"></div></div>'
+      +'<button class="act" onclick="createTransfer()">ស្នើផ្ទេរ</button>'
+     :'<p>តួនាទីរបស់អ្នកមិនអាចស្នើផ្ទេរបានទេ។</p>')
+   +'</div><div class="card"><h2>បញ្ជីការផ្ទេរ</h2><div class="scroll"><table>'
+   +'<tr><th>ថ្ងៃស្នើ</th><th>ម៉ូតូ</th><th>ពី → ទៅ</th><th>ស្ថានភាព</th><th></th></tr>'
+   +DB.transfers.map(t=>{const items=DB.transfer_items.filter(x=>x.transfer_id===t.id);
+     const next=flow[t.status];
+     return '<tr><td>'+esc(t.request_date)+'</td><td>'+items.map(x=>esc(motoLabel(motoById(x.motorcycle_id)))).join('<br>')+'</td>'
+      +'<td>'+esc(t.from_branch)+' → '+esc(t.to_branch)+'</td><td><span class="badge">'+esc(t.status)+'</span></td>'
+      +'<td>'+(next&&can(['admin','manager','stock_staff'])?'<button class="ghost sm" onclick="advanceTransfer(\''+t.id+'\',\''+next[0]+'\')">'+next[1]+'</button>':'')
+      +(t.status==='requested'&&can(['admin','manager'])?' <button class="ghost sm" onclick="advanceTransfer(\''+t.id+'\',\'rejected\')">បដិសេធ</button>':'')
+      +'</td></tr>';}).join('')
+   +'</table></div></div>';
+}
+async function createTransfer(){
+  const motoId=$('trMoto').value,to=$('trTo').value.trim();
+  if(!motoId||!to)return showMsg('appMsg','សូមជ្រើសម៉ូតូ និងបញ្ចូលសាខាទទួល');
+  const {data,error}=await sb.from('transfers').insert({to_branch:to,note:$('trNote').value.trim(),created_by:me.id}).select().single();
+  if(error)return showMsg('appMsg',error.message);
+  const {error:e2}=await sb.from('transfer_items').insert({transfer_id:data.id,motorcycle_id:motoId});
+  if(e2)return showMsg('appMsg',e2.message);
+  await logMovement(motoId,'transfer_request','ស្នើផ្ទេរទៅ '+to);
+  showMsg('appMsg','ស្នើផ្ទេររួចរាល់',true); await refresh(); showView('transfers');
+}
+async function advanceTransfer(id,status){
+  const patch={status}; if(status==='received')patch.received_date=today();
+  const {error}=await sb.from('transfers').update(patch).eq('id',id);
+  if(error)return showMsg('appMsg',error.message);
+  const motoStatus={in_transit:'in_transit',received:'transferred'}[status];
+  for(const item of DB.transfer_items.filter(x=>x.transfer_id===id)){
+    if(motoStatus)await sb.from('motorcycles').update({status:motoStatus}).eq('id',item.motorcycle_id);
+    await logMovement(item.motorcycle_id,'transfer','ការផ្ទេរ៖ '+status);
+  }
+  showMsg('appMsg','ធ្វើបច្ចុប្បន្នភាពការផ្ទេររួចរាល់',true); await refresh(); showView('transfers');
+}
+
+// ===== Repairs =====
+const REPAIR_KM={requested:'បានស្នើ',approved:'បានអនុម័ត',waiting_repair:'រង់ចាំជួសជុល',under_repair:'កំពុងជួសជុល',repaired:'ជួសជុលរួច',returned_to_stock:'កាត់ចូលស្តុកវិញ',rejected:'បានបដិសេធ'};
+function renderRepairs(){
+  const flow={requested:['approved','អនុម័ត'],approved:['waiting_repair','រង់ចាំជួសជុល'],waiting_repair:['under_repair','ចាប់ផ្តើមជួសជុល'],under_repair:['repaired','ជួសជុលរួច'],repaired:['returned_to_stock','កាត់ចូលស្តុកវិញ']};
+  const unrepaired=DB.repairs.filter(r=>['approved','waiting_repair','under_repair'].includes(r.status));
+  $('view-repairs').innerHTML='<div class="card"><h2>🔧 ស្នើជួសជុល</h2>'
+   +(can(['admin','manager','stock_staff'])
+     ?'<div class="form"><div><label>ម៉ូតូ</label><select id="rpMoto">'+DB.motorcycles.filter(m=>m.status!=='sold').map(m=>'<option value="'+m.id+'">'+esc(motoLabel(m))+'</option>').join('')+'</select></div>'
+      +'<div><label>បញ្ហាខូចខាត *</label><input id="rpIssue"></div>'
+      +'<div><label>កម្រិតបន្ទាន់</label><select id="rpUrgency"><option value="low">ទាប</option><option value="normal" selected>ធម្មតា</option><option value="high">ខ្ពស់</option></select></div>'
+      +'<div><label>អ្នកស្នើ</label><input id="rpBy"></div>'
+      +'<div><label>ជាងជួសជុល</label><input id="rpMechanic"></div>'
+      +'<div><label>ថ្លៃជួសជុល ($)</label><input id="rpCost" type="number" step="0.01" value="0"></div></div>'
+      +'<button class="act" onclick="createRepair()">ស្នើជួសជុល</button>'
+     :'<p>តួនាទីរបស់អ្នកមិនអាចស្នើជួសជុលបានទេ។</p>')
+   +'</div><div class="card"><h2>របាយការណ៍ម៉ូតូមិនទាន់ជួសជុល ('+unrepaired.length+')</h2>'
+   +repairTable(unrepaired,flow)+'</div>'
+   +'<div class="card"><h2>ការស្នើជួសជុលទាំងអស់</h2>'+repairTable(DB.repairs,flow)+'</div>';
+}
+function repairTable(list,flow){
+  return '<div class="scroll"><table><tr><th>ថ្ងៃស្នើ</th><th>ម៉ូតូ</th><th>បញ្ហា</th><th>ថ្ងៃរង់ចាំ</th><th>ថ្លៃ</th><th>ស្ថានភាព</th><th></th></tr>'
+   +list.map(r=>{const days=Math.max(0,Math.floor((Date.now()-new Date(r.request_date))/86400000));const next=flow[r.status];
+     return '<tr><td>'+esc(r.request_date)+'</td><td>'+esc(motoLabel(motoById(r.motorcycle_id)))+'</td><td>'+esc(r.issue)+'</td><td>'+days+'</td><td>'+money(r.cost)+'</td>'
+      +'<td><span class="badge '+(r.status==='returned_to_stock'?'ok':'warn')+'">'+esc(REPAIR_KM[r.status]||r.status)+'</span></td>'
+      +'<td>'+(next&&can(['admin','manager','stock_staff'])?'<button class="ghost sm" onclick="advanceRepair(\''+r.id+'\',\''+next[0]+'\')">'+next[1]+'</button>':'')+'</td></tr>';}).join('')
+   +'</table></div>';
+}
+async function createRepair(){
+  const motoId=$('rpMoto').value,issue=$('rpIssue').value.trim();
+  if(!motoId||!issue)return showMsg('appMsg','សូមជ្រើសម៉ូតូ និងបញ្ចូលបញ្ហាខូចខាត');
+  const {error}=await sb.from('repair_requests').insert({motorcycle_id:motoId,issue,
+    urgency:$('rpUrgency').value,requested_by:$('rpBy').value.trim(),mechanic:$('rpMechanic').value.trim(),
+    cost:Number($('rpCost').value)||0,created_by:me.id});
+  if(error)return showMsg('appMsg',error.message);
+  await logMovement(motoId,'repair_request','ស្នើជួសជុល៖ '+issue);
+  showMsg('appMsg','ស្នើជួសជុលរួចរាល់',true); await refresh(); showView('repairs');
+}
+async function advanceRepair(id,status){
+  const r=DB.repairs.find(x=>x.id===id); if(!r)return;
+  const patch={status}; if(status==='repaired'||status==='returned_to_stock')patch.completed_date=today();
+  const {error}=await sb.from('repair_requests').update(patch).eq('id',id);
+  if(error)return showMsg('appMsg',error.message);
+  const motoStatus={waiting_repair:'waiting_repair',under_repair:'under_repair',returned_to_stock:'in_stock'}[status];
+  if(motoStatus)await sb.from('motorcycles').update({status:motoStatus}).eq('id',r.motorcycle_id);
+  await logMovement(r.motorcycle_id,'repair','ជួសជុល៖ '+(REPAIR_KM[status]||status));
+  showMsg('appMsg','ធ្វើបច្ចុប្បន្នភាពរួចរាល់',true); await refresh(); showView('repairs');
+}
+
+// ===== Repossessions =====
+const REPO_KM={pending_inspection:'រង់ចាំពិនិត្យ',inspected:'បានពិនិត្យ/វាយតម្លៃ',approved:'បានអនុម័ត',in_stock:'កាត់ចូលស្តុករួច',rejected:'បានបដិសេធ'};
+function renderRepossessions(){
+  const flow={pending_inspection:['inspected','ពិនិត្យ/វាយតម្លៃរួច'],inspected:['approved','អនុម័ត'],approved:['in_stock','កាត់ចូលស្តុក']};
+  const pending=DB.repossessions.filter(r=>r.status!=='in_stock'&&r.status!=='rejected');
+  $('view-repossessions').innerHTML='<div class="card"><h2>↩️ កត់ត្រាម៉ូតូដកហូត</h2>'
+   +'<p style="font-size:13px;color:var(--mut)">ជ្រើសម៉ូតូដែលមានក្នុងប្រព័ន្ធស្រាប់ (ឧ. បានលក់បង់រំលស់)។ ម៉ូតូនឹងប្តូរទៅស្ថានភាព «ដកហូតមិនទាន់កាត់ចូលស្តុក» ហើយលក់មិនបាន រហូតដល់អនុម័តកាត់ចូលស្តុក។</p>'
+   +(can(['admin','manager','stock_staff','sales_staff'])
+     ?'<div class="form"><div><label>ម៉ូតូ</label><select id="repoMoto">'+DB.motorcycles.map(m=>'<option value="'+m.id+'">'+esc(motoLabel(m))+' ('+esc(STATUS_KM[m.status]||m.status)+')</option>').join('')+'</select></div>'
+      +'<div><label>អតិថិជន</label><input id="repoCust"></div>'
+      +'<div><label>លេខកិច្ចសន្យា</label><input id="repoContract"></div>'
+      +'<div><label>ថ្ងៃដកហូត</label><input id="repoDate" type="date" value="'+today()+'"></div>'
+      +'<div><label>អ្នកដកហូត</label><input id="repoBy"></div>'
+      +'<div><label>ស្ថានភាពម៉ូតូពេលទទួល</label><input id="repoCond"></div>'
+      +'<div><label>តម្លៃវាយតម្លៃ ($)</label><input id="repoValue" type="number" step="0.01" value="0"></div>'
+      +'<div><label>មូលហេតុមិនទាន់កាត់ចូល</label><input id="repoReason" placeholder="រង់ចាំពិនិត្យ / ជួសជុល / អនុម័ត"></div></div>'
+      +'<button class="act" onclick="createRepo()">កត់ត្រាដកហូត</button>':'')
+   +'</div><div class="card"><h2>របាយការណ៍ម៉ូតូដកហូតមិនទាន់កាត់ចូលស្តុក ('+pending.length+')</h2>'
+   +repoTable(pending,flow)+'</div>'
+   +'<div class="card"><h2>ម៉ូតូដកហូតទាំងអស់</h2>'+repoTable(DB.repossessions,flow)+'</div>';
+}
+function repoTable(list,flow){
+  return '<div class="scroll"><table><tr><th>ថ្ងៃដកហូត</th><th>ម៉ូតូ</th><th>អតិថិជន</th><th>ថ្ងៃរង់ចាំ</th><th>តម្លៃវាយតម្លៃ</th><th>មូលហេតុ</th><th>ស្ថានភាព</th><th></th></tr>'
+   +list.map(r=>{const days=Math.max(0,Math.floor((Date.now()-new Date(r.repossessed_date))/86400000));const next=flow[r.status];
+     return '<tr><td>'+esc(r.repossessed_date)+'</td><td>'+esc(motoLabel(motoById(r.motorcycle_id)))+'</td><td>'+esc(r.customer_name||'-')+'</td><td>'+days+'</td><td>'+money(r.valued_price)+'</td><td>'+esc(r.pending_reason||'-')+'</td>'
+      +'<td><span class="badge '+(r.status==='in_stock'?'ok':'warn')+'">'+esc(REPO_KM[r.status]||r.status)+'</span></td>'
+      +'<td>'+(next&&can(['admin','manager','stock_staff'])?'<button class="ghost sm" onclick="advanceRepo(\''+r.id+'\',\''+next[0]+'\')">'+next[1]+'</button>':'')+'</td></tr>';}).join('')
+   +'</table></div>';
+}
+async function createRepo(){
+  const motoId=$('repoMoto').value; if(!motoId)return showMsg('appMsg','សូមជ្រើសម៉ូតូ');
+  const {error}=await sb.from('repossessions').insert({motorcycle_id:motoId,
+    customer_name:$('repoCust').value.trim(),contract_no:$('repoContract').value.trim(),
+    repossessed_date:$('repoDate').value||today(),repossessed_by:$('repoBy').value.trim(),
+    condition:$('repoCond').value.trim(),valued_price:Number($('repoValue').value)||0,
+    pending_reason:$('repoReason').value.trim(),created_by:me.id});
+  if(error)return showMsg('appMsg',error.message);
+  await sb.from('motorcycles').update({status:'repossessed_pending'}).eq('id',motoId);
+  await logMovement(motoId,'repossession','ដកហូតពីអតិថិជន '+$('repoCust').value.trim());
+  showMsg('appMsg','កត់ត្រាដកហូតរួចរាល់',true); await refresh(); showView('repossessions');
+}
+async function advanceRepo(id,status){
+  const r=DB.repossessions.find(x=>x.id===id); if(!r)return;
+  const {error}=await sb.from('repossessions').update({status}).eq('id',id);
+  if(error)return showMsg('appMsg',error.message);
+  if(status==='in_stock'){
+    await sb.from('motorcycles').update({status:'in_stock',
+      selling_price:Number(r.valued_price)>0?r.valued_price:undefined}).eq('id',r.motorcycle_id);
+  }
+  await logMovement(r.motorcycle_id,'repossession','ដកហូត៖ '+(REPO_KM[status]||status));
+  showMsg('appMsg','ធ្វើបច្ចុប្បន្នភាពរួចរាល់',true); await refresh(); showView('repossessions');
+}
+
+// ===== Reports =====
+function renderReports(){
+  const now=new Date(), y=now.getFullYear(), mo=now.getMonth();
+  const inPeriod=(d,period)=>{const x=new Date(d);
+    if(period==='day')return d===today();
+    if(period==='month')return x.getFullYear()===y&&x.getMonth()===mo;
+    return x.getFullYear()===y;};
+  const row=(label,period)=>{
+    const stockIn=DB.motorcycles.filter(m=>inPeriod(m.stock_in_date,period)).length;
+    const sales=DB.sales.filter(s=>inPeriod(s.sale_date,period));
+    const revenue=sales.reduce((a,s)=>a+Number(s.price)-Number(s.discount||0),0);
+    const collected=DB.payments.filter(p=>inPeriod(p.paid_date,period)).reduce((a,p)=>a+Number(p.amount),0);
+    const repairs=DB.repairs.filter(r=>inPeriod(r.request_date,period)).length;
+    const repos=DB.repossessions.filter(r=>inPeriod(r.repossessed_date,period)).length;
+    return '<tr><td>'+label+'</td><td>'+stockIn+'</td><td>'+sales.length+'</td><td>'+money(revenue)+'</td><td>'+money(collected)+'</td><td>'+repairs+'</td><td>'+repos+'</td></tr>';};
+  const unrepaired=DB.repairs.filter(r=>['approved','waiting_repair','under_repair'].includes(r.status));
+  const repoPending=DB.repossessions.filter(r=>r.status!=='in_stock'&&r.status!=='rejected');
+  const overdue=DB.installments.filter(i=>instState(i)==='overdue');
+  $('view-reports').innerHTML='<div class="card"><h2>📄 របាយការណ៍សរុប</h2>'
+   +'<div class="scroll"><table><tr><th>រយៈពេល</th><th>ម៉ូតូចូល</th><th>លក់ (គ្រឿង)</th><th>ចំណូលលក់</th><th>ប្រមូលបង់រំលស់</th><th>ស្នើជួសជុល</th><th>ដកហូត</th></tr>'
+   +row('ថ្ងៃនេះ','day')+row('ខែនេះ','month')+row('ឆ្នាំនេះ','year')+'</table></div>'
+   +'<p>ម៉ូតូមិនទាន់ជួសជុល៖ <b>'+unrepaired.length+'</b> · ដកហូតមិនទាន់កាត់ចូលស្តុក៖ <b>'+repoPending.length+'</b> · វគ្គហួសកំណត់៖ <b>'+overdue.length+'</b></p>'
+   +'<div class="row"><button class="ghost" onclick="exportMotorcycles()">CSV បញ្ជីម៉ូតូ</button>'
+   +'<button class="ghost" onclick="exportSales()">CSV ការលក់</button>'
+   +'<button class="ghost" onclick="exportRepairs()">CSV ជួសជុល</button>'
+   +'<button class="ghost" onclick="exportRepos()">CSV ដកហូត</button>'
+   +'<button class="ghost" onclick="exportInstallments()">CSV បង់រំលស់</button></div></div>';
+}
+function exportSales(){downloadCsv('sales.csv',[['ថ្ងៃលក់','ម៉ូតូ','លេខតួ','អតិថិជន','ទូរស័ព្ទ','តម្លៃ','បញ្ចុះ','ប្រភេទ','ប្រាក់កក់','ខែ','ប្រចាំខែ'],
+  ...DB.sales.map(s=>[s.sale_date,motoLabel(motoById(s.motorcycle_id)),motoById(s.motorcycle_id)?.chassis_number,s.customer_name,s.customer_phone,s.price,s.discount,s.payment_type,s.down_payment,s.months,s.monthly_amount])]);}
+function exportRepairs(){downloadCsv('repairs.csv',[['ថ្ងៃស្នើ','ម៉ូតូ','បញ្ហា','ស្ថានភាព','ថ្លៃជួសជុល'],
+  ...DB.repairs.map(r=>[r.request_date,motoLabel(motoById(r.motorcycle_id)),r.issue,REPAIR_KM[r.status]||r.status,r.cost])]);}
+function exportRepos(){downloadCsv('repossessions.csv',[['ថ្ងៃដកហូត','ម៉ូតូ','អតិថិជន','កិច្ចសន្យា','តម្លៃវាយតម្លៃ','ស្ថានភាព','មូលហេតុ'],
+  ...DB.repossessions.map(r=>[r.repossessed_date,motoLabel(motoById(r.motorcycle_id)),r.customer_name,r.contract_no,r.valued_price,REPO_KM[r.status]||r.status,r.pending_reason])]);}
+function exportInstallments(){downloadCsv('installments.csv',[['ដល់កំណត់','អតិថិជន','វគ្គ','ត្រូវបង់','បានបង់','នៅសល់','ស្ថានភាព'],
+  ...DB.installments.map(i=>[i.due_date,DB.sales.find(s=>s.id===i.sale_id)?.customer_name,i.seq,i.amount,i.paid_amount,Math.max(0,Number(i.amount)-Number(i.paid_amount)),instState(i)])]);}
+
+// ===== Brands / models =====
+function renderBrands(){
+  const ro=!can(['admin','manager','stock_staff']);
+  $('view-brands').innerHTML='<div class="card"><h2>🏷️ ម៉ាក និងម៉ូដែល</h2>'
+   +(ro?'':'<div class="form"><div><label>ម៉ាកថ្មី</label><input id="newBrand"></div>'
+     +'<div><label>&nbsp;</label><button class="act" onclick="addBrand()">បន្ថែមម៉ាក</button></div>'
+     +'<div><label>ម៉ាក</label><select id="modelBrand">'+brandOptions()+'</select></div>'
+     +'<div><label>ម៉ូដែលថ្មី</label><input id="newModel"></div>'
+     +'<div><label>ស្តុកអប្បបរមា</label><input id="modelMin" type="number" value="0"></div>'
+     +'<div><label>&nbsp;</label><button class="act" onclick="addModel()">បន្ថែមម៉ូដែល</button></div></div>')
+   +'<div class="scroll"><table><tr><th>ម៉ាក</th><th>ម៉ូដែល</th><th>ក្នុងស្តុក</th><th>ស្តុកអប្បបរមា</th></tr>'
+   +DB.models.map(m=>{const n=DB.motorcycles.filter(x=>x.model_id===m.id&&x.status==='in_stock').length;
+     return '<tr><td>'+esc(brandName(m.brand_id))+'</td><td>'+esc(m.name)+'</td><td>'+n+(n<m.min_stock?' <span class="badge warn">ជិតអស់</span>':'')+'</td><td>'+m.min_stock+'</td></tr>';}).join('')
+   +'</table></div></div>';
+}
+async function addBrand(){const name=$('newBrand').value.trim(); if(!name)return;
+  const {error}=await sb.from('brands').insert({name});
+  if(error)return showMsg('appMsg',error.message);
+  showMsg('appMsg','បន្ថែមម៉ាករួចរាល់',true); await refresh(); showView('brands');}
+async function addModel(){const name=$('newModel').value.trim(); if(!name||!$('modelBrand').value)return;
+  const {error}=await sb.from('models').insert({brand_id:$('modelBrand').value,name,min_stock:Number($('modelMin').value)||0});
+  if(error)return showMsg('appMsg',error.message);
+  showMsg('appMsg','បន្ថែមម៉ូដែលរួចរាល់',true); await refresh(); showView('brands');}
+
+// ===== Users (Admin) =====
+function renderUsers(){
+  if(profile.role!=='admin'){$('view-users').innerHTML='';return;}
+  $('view-users').innerHTML='<div class="card"><h2>👥 គ្រប់គ្រងអ្នកប្រើ</h2>'
+   +'<p style="font-size:13px;color:var(--mut)">បុគ្គលិកត្រូវចុះឈ្មោះគណនីដោយខ្លួនឯងជាមុនសិន រួច Admin បើកសិទ្ធិ និងកំណត់តួនាទីនៅទីនេះ។</p>'
+   +'<div class="scroll"><table><tr><th>Email</th><th>ឈ្មោះ</th><th>តួនាទី</th><th>បើកសិទ្ធិ</th><th></th></tr>'
+   +DB.profiles.map(p=>'<tr><td>'+esc(p.email||'')+'</td><td>'+esc(p.full_name||'-')+'</td>'
+     +'<td><select id="role-'+p.id+'">'+Object.entries(ROLE_KM).map(([k,v])=>'<option value="'+k+'"'+(p.role===k?' selected':'')+'>'+v+'</option>').join('')+'</select></td>'
+     +'<td><input type="checkbox" id="active-'+p.id+'" '+(p.is_active?'checked':'')+' style="width:auto"></td>'
+     +'<td><button class="ghost sm" onclick="saveUser(\''+p.id+'\')">រក្សាទុក</button></td></tr>').join('')
+   +'</table></div></div>';
+}
+async function saveUser(id){
+  const {error}=await sb.from('profiles').update({role:$('role-'+id).value,is_active:$('active-'+id).checked}).eq('id',id);
+  if(error)return showMsg('appMsg',error.message);
+  showMsg('appMsg','រក្សាទុករួចរាល់',true); await refresh(); showView('users');
+}
+
+// ===== Settings / Telegram (Admin) =====
+async function renderSettings(){
+  if(profile.role!=='admin'){$('view-settings').innerHTML='';return;}
+  const {data}=await sb.from('settings').select('*').eq('key','telegram').maybeSingle();
+  const v=data?.value||{};
+  $('view-settings').innerHTML='<div class="card"><h2>⚙️ ការជូនដំណឹង Telegram</h2>'
+   +'<p style="font-size:13px;color:var(--warn)">⚠️ Bot Token រក្សាទុកក្នុង database ហើយ Admin អានបាន។ កុំចែករំលែកគណនី Admin។ មើល README សម្រាប់ព័ត៌មានលម្អិត។</p>'
+   +'<div class="form"><div><label>Bot Token</label><input id="tgToken" value="'+esc(v.bot_token||'')+'" placeholder="123456:ABC..."></div>'
+   +'<div><label>Chat ID</label><input id="tgChat" value="'+esc(v.chat_id||'')+'" placeholder="-1001234567890"></div></div>'
+   +'<div class="row"><button class="act" onclick="saveTelegram()">រក្សាទុក</button>'
+   +'<button class="ghost" onclick="testTelegram()">សាកល្បងផ្ញើ</button>'
+   +'<button class="ghost" onclick="sendOverdueTelegram()">ផ្ញើបញ្ជីហួសកំណត់</button></div></div>';
+}
+async function saveTelegram(){
+  const value={bot_token:$('tgToken').value.trim(),chat_id:$('tgChat').value.trim()};
+  const {error}=await sb.from('settings').upsert({key:'telegram',value,updated_at:new Date().toISOString()});
+  if(error)return showMsg('appMsg',error.message);
+  showMsg('appMsg','រក្សាទុក Telegram រួចរាល់',true);
+}
+async function sendTelegram(text){
+  const token=$('tgToken').value.trim(),chat=$('tgChat').value.trim();
+  if(!token||!chat)return showMsg('appMsg','សូមបញ្ចូល Bot Token និង Chat ID ជាមុនសិន');
+  try{
+    const r=await fetch('https://api.telegram.org/bot'+token+'/sendMessage',{method:'POST',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:chat,text})});
+    const j=await r.json();
+    if(!j.ok)throw new Error(j.description||'Telegram error');
+    showMsg('appMsg','ផ្ញើ Telegram រួចរាល់',true);
+  }catch(e){showMsg('appMsg','ផ្ញើមិនបាន៖ '+e.message);}
+}
+function testTelegram(){sendTelegram('✅ សាកល្បងពីប្រព័ន្ធគ្រប់គ្រងស្តុកម៉ូតូ សាខាបន្ទាយមានជ័យ');}
+function sendOverdueTelegram(){
+  const list=DB.installments.filter(i=>instState(i)==='overdue');
+  if(!list.length)return showMsg('appMsg','គ្មានវគ្គហួសកំណត់ទេ',true);
+  const text='⚠️ បង់រំលស់ហួសកំណត់ '+list.length+' វគ្គ\n'+list.map(i=>{
+    const s=DB.sales.find(x=>x.id===i.sale_id);
+    return '• '+(s?.customer_name||'-')+' វគ្គ '+i.seq+' នៅសល់ '+money(Number(i.amount)-Number(i.paid_amount))+' (ដល់ '+i.due_date+')';}).join('\n');
+  sendTelegram(text);
+}
+
+
+// ===== Checklist =====
+const CHECK_MANUAL=[
+ ['physical','ផ្ទៀងផ្ទាត់ស្តុកជាក់ស្តែង','រាប់ម៉ូតូក្នុងឃ្លាំងប្រៀបធៀបនឹងចំនួនក្នុងប្រព័ន្ធ ក្នុងផ្ទាំង 📋 រាប់ស្តុក'],
+ ['labels','បោះពុម្ពស្លាក QR','បោះពុម្ពស្លាក QR បិទលើម៉ូតូនីមួយៗ ហើយសាកស្កេនមួយគ្រឿង'],
+ ['backup','នាំចេញ CSV ទុកជា backup','នាំចេញបញ្ជីម៉ូតូ និងការលក់ទុកយ៉ាងហោចណាស់ប្រចាំសប្តាហ៍ (Supabase Free គ្មាន backup ស្វ័យប្រវត្តិ)'],
+ ['telegram','កំណត់ Telegram (បើប្រើ)','Admin ដាក់ Bot Token និង Chat ID ក្នុងផ្ទាំង ⚙️ កំណត់ ហើយសាកល្បងផ្ញើ'],
+ ['train','ណែនាំបុគ្គលិក','បុគ្គលិកម្នាក់ៗចូលគណនីរបស់ខ្លួនបាន និងដឹងតួនាទីរបស់ខ្លួន']];
+function checkState(){try{return JSON.parse(localStorage.getItem('moto-checklist')||'{}')}catch(e){return{}}}
+function toggleCheck(k,el){const st=checkState();st[k]=el.checked;localStorage.setItem('moto-checklist',JSON.stringify(st));renderChecklist();}
+function renderChecklist(){
+  const el=$('view-checklist'); if(!el)return;
+  const auto=[
+   ['គណនី Admin រួចរាល់','អ្នកកំពុងចូលជា '+(ROLE_KM[profile?.role]||''),!!profile],
+   ['គណនីបុគ្គលិក និងតួនាទី','បុគ្គលិកចុះឈ្មោះ រួច Admin បើកសិទ្ធិក្នុងផ្ទាំង 👥 អ្នកប្រើ',DB.profiles.length>1],
+   ['ម៉ាក និងម៉ូដែល','បញ្ចូលម៉ាក/ម៉ូដែលមុនបញ្ចូលម៉ូតូ ក្នុងផ្ទាំង 🏷️ ម៉ាក/ម៉ូដែល',DB.brands.length>0&&DB.models.length>0],
+   ['ម៉ូតូចូលស្តុក','បញ្ចូលដោយដៃ ឬនាំចូល CSV ក្នុងផ្ទាំង 📥 បញ្ចូលស្តុក',DB.motorcycles.some(m=>m.status==='in_stock')],
+   ['ការលក់ដំបូង','កត់ត្រាការលក់បង់ផ្តាច់ ឬបង់រំលស់ ក្នុងផ្ទាំង 💰 ការលក់',DB.sales.length>0]];
+  const st=checkState();
+  const done=auto.filter(a=>a[2]).length+CHECK_MANUAL.filter(m=>st[m[0]]).length;
+  const total=auto.length+CHECK_MANUAL.length;
+  const pct=Math.round(done/total*100);
+  el.innerHTML='<div class="card"><h2>✅ Checklist ចាប់ផ្តើមប្រើទិន្នន័យពិត</h2>'
+   +'<p style="color:var(--mut);margin:0">រួចរាល់ '+done+' / '+total+' ចំណុច ('+pct+'%) · ចំណុចគូសដោយដៃរក្សាទុកក្នុង browser នេះ</p>'
+   +'<div class="progress"><div style="width:'+pct+'%"></div></div>'
+   +auto.map(a=>'<div class="checkitem'+(a[2]?' done':'')+'"><div class="box">'+(a[2]?'✅':'⬜')+'</div><div><b>'+esc(a[0])+'</b><small>'+esc(a[1])+' (ប្រព័ន្ធពិនិត្យស្វ័យប្រវត្តិ)</small></div></div>').join('')
+   +CHECK_MANUAL.map(m=>'<div class="checkitem'+(st[m[0]]?' done':'')+'"><input type="checkbox" '+(st[m[0]]?'checked':'')+' onchange="toggleCheck(\''+m[0]+'\',this)"><div><b>'+esc(m[1])+'</b><small>'+esc(m[2])+'</small></div></div>').join('')
+   +'</div>';
+}
+
+// ===== Stock Count / Adjustment =====
+let countedIds=new Set();
+function renderStockCount(){
+  const el=$('view-stockcount'); if(!el)return;
+  const rows=DB.motorcycles.filter(m=>m.status==='in_stock'||m.status==='damaged');
+  el.innerHTML='<div class="card"><h2>📋 រាប់ស្តុក និងកែសម្រួល</h2>'
+   +'<p style="color:var(--mut)">រាប់ម៉ូតូជាក់ស្តែងក្នុងឃ្លាំង៖ ចុច <b>រាប់ឃើញ</b> បើឃើញម៉ូតូ, <b>បាត់</b> បើរកមិនឃើញ (ស្ថានភាពនឹងប្តូរទៅខូចខាត/បាត់ ហើយលក់មិនបាន), <b>រកឃើញវិញ</b> បើម៉ូតូដែលបាត់ត្រឡប់មកវិញ។ រាល់ការកែសម្រួលកត់ត្រាចូលប្រវត្តិចលនា។</p>'
+   +'<div class="form"><div><label>ស្វែងរក លេខតួ / លេខម៉ាស៊ីន</label><input id="countSearch" oninput="filterCount()"></div>'
+   +'<div><label>មូលហេតុ / កំណត់ចំណាំ (សម្រាប់បាត់/រកឃើញ)</label><input id="countReason" placeholder="ឧ. រាប់ស្តុកប្រចាំខែ"></div></div>'
+   +'<p><span class="badge ok">រាប់ឃើញ '+countedIds.size+'</span> <span class="badge">ក្នុងបញ្ជី '+rows.length+'</span> <span class="badge bad">បាត់/ខូចខាត '+rows.filter(m=>m.status==='damaged').length+'</span></p>'
+   +'<div class="scroll"><table><thead><tr><th>ម៉ាក/ម៉ូដែល</th><th>លេខតួ</th><th>លេខម៉ាស៊ីន</th><th>ឃ្លាំង</th><th>ស្ថានភាព</th><th>សកម្មភាព</th></tr></thead>'
+   +'<tbody id="countRows"></tbody></table></div></div>';
+  filterCount();
+}
+function filterCount(){
+  const q=($('countSearch')?.value||'').toLowerCase();
+  const rows=DB.motorcycles.filter(m=>(m.status==='in_stock'||m.status==='damaged')&&
+    (!q||(m.chassis_number+' '+m.engine_number+' '+brandName(m.brand_id)+' '+modelName(m.model_id)).toLowerCase().includes(q)));
+  const canAdj=can(['admin','manager','stock_staff']);
+  $('countRows').innerHTML=rows.map(m=>'<tr class="'+(countedIds.has(m.id)?'counted':'')+'"><td>'+esc(brandName(m.brand_id))+' '+esc(modelName(m.model_id))+'</td><td>'+esc(m.chassis_number)+'</td><td>'+esc(m.engine_number)+'</td><td>'+esc(m.warehouse||'-')+'</td><td>'+statusBadge(m.status)+(countedIds.has(m.id)?' <span class="badge ok">✔ រាប់រួច</span>':'')+'</td>'
+   +'<td class="row">'
+   +(m.status==='in_stock'
+     ?'<button class="ghost sm" onclick="markCounted(\''+m.id+'\')">✔ រាប់ឃើញ</button>'
+      +(canAdj?'<button class="ghost sm" onclick="markMissing(\''+m.id+'\')">✖ បាត់</button>':'')
+     :(canAdj?'<button class="ghost sm" onclick="markFound(\''+m.id+'\')">↩ រកឃើញវិញ</button>':''))
+   +'</td></tr>').join('')||'<tr><td colspan="6">គ្មានម៉ូតូក្នុងស្តុកទេ</td></tr>';
+}
+async function markCounted(id){countedIds.add(id);
+  await logMovement(id,'stock_count','រាប់ស្តុក៖ ឃើញម៉ូតូជាក់ស្តែង'+(($('countReason')?.value||'').trim()?' · '+$('countReason').value.trim():''));
+  renderStockCount();}
+async function markMissing(id){const m=motoById(id); if(!m)return;
+  if(!confirm('បញ្ជាក់ថាម៉ូតូ '+m.chassis_number+' បាត់/រកមិនឃើញ? ស្ថានភាពនឹងប្តូរទៅខូចខាត ហើយលក់មិនបាន។'))return;
+  const reason=($('countReason')?.value||'').trim();
+  const {error}=await sb.from('motorcycles').update({status:'damaged',updated_at:new Date().toISOString()}).eq('id',id);
+  if(error)return showMsg('appMsg',error.message);
+  countedIds.delete(id);
+  await logMovement(id,'stock_adjustment','រាប់ស្តុក៖ បាត់/រកមិនឃើញ'+(reason?' · '+reason:''));
+  showMsg('appMsg','កត់ត្រាម៉ូតូបាត់រួចរាល់',true); await refresh(); showView('stockcount');}
+async function markFound(id){const m=motoById(id); if(!m)return;
+  const reason=($('countReason')?.value||'').trim();
+  const {error}=await sb.from('motorcycles').update({status:'in_stock',updated_at:new Date().toISOString()}).eq('id',id);
+  if(error)return showMsg('appMsg',error.message);
+  countedIds.add(id);
+  await logMovement(id,'stock_adjustment','រាប់ស្តុក៖ រកឃើញវិញ កាត់ចូលស្តុក'+(reason?' · '+reason:''));
+  showMsg('appMsg','ម៉ូតូត្រឡប់ចូលស្តុកវិញហើយ',true); await refresh(); showView('stockcount');}
+
+// ===== Boot =====
+sb.auth.onAuthStateChange(async(event,session)=>{ if(session?.user&&!me) await initApp(); });
+initApp();
+</script>
+</body>
+</html>
